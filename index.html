@@ -56,6 +56,10 @@ p{margin:0;text-wrap:pretty}
 .btn-black{background:var(--ink);color:#fff}
 .btn-black:hover{background:#2b2d31}
 .btn-big{min-height:60px;padding:0 34px;font-size:18px}
+.btn-ghost{background:rgba(255,255,255,.12);color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.btn-ghost:hover{background:rgba(255,255,255,.24)}
+.btn-line{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.btn-line:hover{background:rgba(17,18,20,.06)}
 
 /* announcement */
 .ann{background:var(--night);color:var(--on-night);font-size:14px;text-align:center;padding:10px var(--gut)}
@@ -93,8 +97,8 @@ p{margin:0;text-wrap:pretty}
 .hero p.lead{margin-top:24px;font-size:clamp(18px,1.6vw,21px);line-height:1.45;color:rgba(255,255,255,.84);max-width:520px}
 .hero .act{margin-top:34px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
 .hero .meta{font-size:14px;color:rgba(255,255,255,.72)}
-.hero .alt{flex-basis:100%;font-size:14px;color:#fff;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.45);width:max-content}
-.hero .alt:hover{text-decoration-color:#fff}
+.hero .act{gap:14px}
+.hero .meta{flex-basis:100%;margin-top:4px}
 .badges{position:relative;z-index:1;border-top:1px solid rgba(255,255,255,.22)}
 .badges ul{list-style:none;margin:0;padding:18px 0 22px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .badges li{display:flex;gap:14px;align-items:center;font-size:14px;line-height:1.3}
@@ -222,7 +226,7 @@ pre{margin:14px 0 0;background:var(--night);color:#e9e9e6;border-radius:10px;pad
 .final{background:var(--mist);padding:clamp(80px,10vw,140px) 0 0;overflow:hidden;text-align:center}
 .final h2{font-size:clamp(42px,6.4vw,96px);line-height:.98;letter-spacing:-0.045em}
 .final p{margin:22px auto 0;max-width:520px;color:var(--ink-2);font-size:clamp(17px,1.4vw,20px)}
-.final .btn{margin-top:34px}
+.final .act{margin-top:34px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
 .final .meta{margin-top:14px;font-size:14px;color:var(--ink-2)}
 .final img{width:min(1100px,100%);margin:40px auto 0}
 
@@ -284,8 +288,9 @@ pre{margin:14px 0 0;background:var(--night);color:#e9e9e6;border-radius:10px;pad
         <div class="act">
           <a class="btn btn-white btn-big dl" href="LidCam.zip" download="LidCam.zip">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-i18n="dl_mac">Скачать для macOS</span></a>
-          <span class="meta" data-i18n="meta">Бесплатно · macOS 14+ · 290 КБ</span>
-          <a class="alt dl" id="alt" href="LidCam-Windows.exe" download="LidCam-Windows.exe" data-i18n="alt_os">Есть версия для Windows</a>
+          <a class="btn btn-ghost btn-big dl alt" href="LidCam-Windows.exe" download="LidCam-Windows.exe">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-i18n="alt_os">Скачать для Windows</span></a>
+          <span class="meta" data-i18n="meta">Бесплатно · macOS 14+ · Windows 10 и 11 (бета)</span>
         </div>
       </div>
     </div>
@@ -383,8 +388,11 @@ pre{margin:14px 0 0;background:var(--night);color:#e9e9e6;border-radius:10px;pad
     <div class="wrap">
       <h2 id="final-h" data-i18n="final_h">Поставь LidCam сегодня.</h2>
       <p data-i18n="final_p">Пара минут на настройку — и ты всегда знаешь, кто открывал твой MacBook.</p>
-      <a class="btn btn-black btn-big dl" href="LidCam.zip" download="LidCam.zip"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-i18n="dl_mac">Скачать для macOS</span></a>
-      <div class="meta" data-i18n="meta">Бесплатно · macOS 14+ · 290 КБ</div>
+      <div class="act">
+        <a class="btn btn-black btn-big dl" href="LidCam.zip" download="LidCam.zip"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-i18n="dl_mac">Скачать для macOS</span></a>
+        <a class="btn btn-line btn-big dl alt" href="LidCam-Windows.exe" download="LidCam-Windows.exe"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-i18n="alt_os">Скачать для Windows</span></a>
+      </div>
+      <div class="meta" data-i18n="meta">Бесплатно · macOS 14+ · Windows 10 и 11 (бета)</div>
       <img src="img/studio.webp" alt="" loading="lazy">
     </div>
   </section>
@@ -408,8 +416,8 @@ const T = {
  kk:{
   ann:"LidCam 2.0: енді Windows-та да (бета). Баптау — бағдарламаның ішінде, үш тілде.",
   nav_how:"Қалай жұмыс істейді", nav_setup:"Баптау", nav_specs:"Сипаттамалар", nav_faq:"Сұрақтар",
-  dl:"Жүктеу", dl_mac:"macOS үшін жүктеу", meta:"Тегін · macOS 14+ · 290 КБ",
-  dl_win:"Windows үшін жүктеу", meta_win:"Тегін · Windows 10 және 11 · 130 КБ · бета", alt_os:"Windows нұсқасы бар", alt_os_win:"macOS нұсқасы бар",
+  dl:"Жүктеу", dl_mac:"macOS үшін жүктеу", meta:"Тегін · macOS 14+ · Windows 10 және 11 (бета)",
+  dl_win:"Windows үшін жүктеу", alt_os:"Windows үшін жүктеу", alt_os_win:"macOS үшін жүктеу",
   h1a:"Қақпақты ашты.", h1b:"Сен бірден білесің.",
   lead:"LidCam MacBook-ыңды ашқан адамды суретке түсіріп, суретті Telegram-ыңа жібереді.",
   b1t:"Алдыңғы камера", b1d:"ашылған сәтте сурет", b2d:"тікелей жеке чатыңа", b3t:"Серверсіз", b3d:"суреттерді тек сен көресің",
@@ -441,8 +449,8 @@ const T = {
  ru:{
   ann:"LidCam 2.0: теперь и для Windows (бета). Настройка — внутри приложения, на трёх языках.",
   nav_how:"Как работает", nav_setup:"Настройка", nav_specs:"Характеристики", nav_faq:"Вопросы",
-  dl:"Скачать", dl_mac:"Скачать для macOS", meta:"Бесплатно · macOS 14+ · 290 КБ",
-  dl_win:"Скачать для Windows", meta_win:"Бесплатно · Windows 10 и 11 · 130 КБ · бета", alt_os:"Есть версия для Windows", alt_os_win:"Есть версия для macOS",
+  dl:"Скачать", dl_mac:"Скачать для macOS", meta:"Бесплатно · macOS 14+ · Windows 10 и 11 (бета)",
+  dl_win:"Скачать для Windows", alt_os:"Скачать для Windows", alt_os_win:"Скачать для macOS",
   h1a:"Крышку открыли.", h1b:"Ты уже знаешь.",
   lead:"LidCam фотографирует того, кто открыл твой MacBook, и присылает снимок тебе в Telegram.",
   b1t:"Фронтальная камера", b1d:"снимок в момент открытия", b2d:"прямо в твой личный чат", b3t:"Без серверов", b3d:"снимки видишь только ты",
@@ -474,8 +482,8 @@ const T = {
  en:{
   ann:"LidCam 2.0: now on Windows too (beta). Setup lives inside the app, in three languages.",
   nav_how:"How it works", nav_setup:"Setup", nav_specs:"Specs", nav_faq:"FAQ",
-  dl:"Download", dl_mac:"Download for macOS", meta:"Free · macOS 14+ · 290 KB",
-  dl_win:"Download for Windows", meta_win:"Free · Windows 10 & 11 · 130 KB · beta", alt_os:"There's a Windows version", alt_os_win:"There's a macOS version",
+  dl:"Download", dl_mac:"Download for macOS", meta:"Free · macOS 14+ · Windows 10 & 11 (beta)",
+  dl_win:"Download for Windows", alt_os:"Download for Windows", alt_os_win:"Download for macOS",
   h1a:"Lid opened.", h1b:"You already know.",
   lead:"LidCam photographs whoever opens your MacBook and sends the shot to your Telegram.",
   b1t:"Front camera", b1d:"a shot the moment it opens", b2d:"straight to your private chat", b3t:"No servers", b3d:"only you see the photos",
@@ -524,9 +532,9 @@ const $ = s => document.querySelector(s);
 // Visitors on Windows get the Windows build on every "Download" button; the other system stays one link away.
 const IS_WIN = /Windows/i.test(navigator.userAgent) || (navigator.userAgentData && navigator.userAgentData.platform === 'Windows');
 const FILE = {mac: 'LidCam.zip', win: 'LidCam-Windows.exe'};
-const OS_KEY = IS_WIN ? {dl_mac: 'dl_win', meta: 'meta_win', alt_os: 'alt_os_win'} : {};
+const OS_KEY = IS_WIN ? {dl_mac: 'dl_win', alt_os: 'alt_os_win'} : {};
 document.querySelectorAll('a.dl').forEach(a => {
-  const f = a.id === 'alt' ? (IS_WIN ? FILE.mac : FILE.win) : (a.getAttribute('href') === FILE.win ? FILE.win : (IS_WIN ? FILE.win : FILE.mac));
+  const f = a.classList.contains('alt') ? (IS_WIN ? FILE.mac : FILE.win) : (a.getAttribute('href') === FILE.win ? FILE.win : (IS_WIN ? FILE.win : FILE.mac));
   a.setAttribute('href', f); a.setAttribute('download', f);
 });
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
