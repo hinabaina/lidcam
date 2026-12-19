@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LidCam — узнай, кто открыл твой MacBook</title>
+<meta name="description" content="LidCam фотографирует того, кто открыл твой MacBook, и присылает снимок тебе в Telegram. Бесплатно, для macOS 14 и новее.">
+<meta property="og:title" content="LidCam — узнай, кто открыл твой MacBook">
+<meta property="og:description" content="Фото того, кто открыл крышку, — в твоём Telegram. Бесплатно для macOS.">
+<meta property="og:image" content="https://hinabaina.github.io/lidcam/img/og.jpg">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0d0e10">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111214'/%3E%3Cpath d='M8 12V10a2 2 0 0 1 2-2h2M20 8h2a2 2 0 0 1 2 2v2M24 20v2a2 2 0 0 1-2 2h-2M12 24h-2a2 2 0 0 1-2-2v-2' fill='none' stroke='%23fff' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='3.4' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="img/hero.webp" media="(min-width: 761px)">
+<link rel="preload" as="image" href="img/hero-m.webp" media="(max-width: 760px)">
+<style>
+:root{
+  --ink:#111214; --ink-2:#55575c; --line:#dcdcd8;
+  --paper:#ffffff; --mist:#f1f1ee; --stone:#e7e7e3; --night:#0d0e10;
+  --on-night:#f3f3f0; --on-night-2:#a3a5aa;
+  --tg:#2481cc;
+  --r:14px; --pill:999px;
+  --gut:clamp(16px,4vw,48px);
+  --max:1320px;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 Onest,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+::selection{background:var(--ink);color:#fff}
+img{display:block;max-width:100%}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--tg);outline-offset:3px;border-radius:6px}
+h1,h2,h3{margin:0;font-weight:500;letter-spacing:-0.035em;text-wrap:balance}
+p{margin:0;text-wrap:pretty}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 var(--gut)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 24px;border-radius:var(--pill);
+  font-weight:500;font-size:16px;text-decoration:none;border:0;cursor:pointer;transition:transform .5s var(--ease),background .3s,color .3s;white-space:nowrap}
+.btn svg{flex:none}
+.btn:active{transform:scale(.97)}
+.btn-white{background:#fff;color:var(--ink)}
+.btn-white:hover{background:#ececea}
+.btn-black{background:var(--ink);color:#fff}
+.btn-black:hover{background:#2b2d31}
+.btn-big{min-height:60px;padding:0 34px;font-size:18px}
+
+/* announcement */
+.ann{background:var(--night);color:var(--on-night);font-size:14px;text-align:center;padding:10px var(--gut)}
+.ann i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#3ccf6e;margin-right:10px;vertical-align:1px}
+
+/* header */
+.hdr{position:sticky;top:0;z-index:50;height:68px;margin-bottom:-68px;color:#fff;transition:background .35s,color .35s,box-shadow .35s}
+.hdr.solid{background:rgba(255,255,255,.96);color:var(--ink);box-shadow:0 1px 0 var(--line);backdrop-filter:saturate(1.4) blur(10px)}
+.hdr .wrap{height:100%;display:flex;align-items:center;gap:28px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:600;font-size:21px;letter-spacing:-0.03em;text-decoration:none}
+.logo svg{width:26px;height:26px}
+.nav{display:flex;gap:26px;margin-left:12px;font-size:15px}
+.nav a{text-decoration:none;opacity:.85}
+.nav a:hover{opacity:1;text-decoration:underline;text-underline-offset:5px}
+.hdr .end{margin-left:auto;display:flex;align-items:center;gap:14px}
+.lang{display:flex;border:1px solid currentColor;border-radius:var(--pill);padding:2px}
+.lang button{border:0;background:none;padding:5px 10px;border-radius:var(--pill);font-size:13px;font-weight:500;cursor:pointer;min-width:38px;min-height:30px}
+.lang button[aria-pressed=true]{background:currentColor}
+.lang button[aria-pressed=true] span{color:var(--night)}
+.hdr.solid .lang button[aria-pressed=true] span{color:#fff}
+.hdr .btn{min-height:40px;padding:0 18px;font-size:15px;background:#fff;color:var(--ink)}
+.hdr.solid .btn{background:var(--ink);color:#fff}
+@media (max-width:900px){.nav{display:none}}
+@media (max-width:480px){.hdr .btn span{display:none}.hdr .btn{padding:0 13px}.logo{font-size:19px}.hdr .wrap{gap:12px}.hdr .end{gap:10px}}
+
+/* hero */
+.hero{position:relative;min-height:max(640px,calc(100svh - 41px));color:#fff;display:flex;flex-direction:column;justify-content:flex-end;background:var(--night);overflow:hidden}
+.hero picture,.hero picture img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero picture img{object-position:62% 50%}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,9,11,.62) 0%,rgba(8,9,11,.25) 46%,rgba(8,9,11,0) 70%),linear-gradient(0deg,rgba(8,9,11,.7) 0%,rgba(8,9,11,0) 34%)}
+.hero .wrap{position:relative;z-index:1;width:100%}
+.hero-copy{padding:140px 0 56px;max-width:720px}
+.hero h1{font-size:clamp(46px,7.4vw,108px);line-height:.98;letter-spacing:-0.045em}
+.hero h1 span{display:block}
+.hero p.lead{margin-top:24px;font-size:clamp(18px,1.6vw,21px);line-height:1.45;color:rgba(255,255,255,.84);max-width:520px}
+.hero .act{margin-top:34px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.hero .meta{font-size:14px;color:rgba(255,255,255,.72)}
+.badges{position:relative;z-index:1;border-top:1px solid rgba(255,255,255,.22)}
+.badges ul{list-style:none;margin:0;padding:18px 0 22px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.badges li{display:flex;gap:14px;align-items:center;font-size:14px;line-height:1.3}
+.badges li svg{flex:none;width:28px;height:28px;opacity:.9}
+.badges b{display:block;font-weight:500;font-size:15px}
+.badges small{color:rgba(255,255,255,.68);font-size:14px}
+@media (max-width:760px){
+  .hero picture img{object-position:50% 50%}
+  .hero::after{background:linear-gradient(0deg,rgba(8,9,11,.88) 0%,rgba(8,9,11,.5) 42%,rgba(8,9,11,0) 64%)}
+  .hero-copy{padding-bottom:30px}
+  .badges ul{grid-template-columns:1fr;gap:12px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .hero h1 span,.hero p.lead,.hero .act{animation:rise 1.1s var(--ease) both}
+  .hero h1 span:nth-child(2){animation-delay:.08s}
+  .hero p.lead{animation-delay:.18s}.hero .act{animation-delay:.26s}
+  @keyframes rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+}
+
+/* lid sequence */
+.seq{position:relative;height:280vh;background:var(--mist)}
+.seq .stick{position:sticky;top:0;height:100svh;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.seq .top{width:100%;padding-top:104px;display:flex;justify-content:space-between;gap:32px;align-items:flex-start}
+.seq h2{font-size:clamp(36px,5vw,72px);line-height:1}
+.chips{list-style:none;margin:22px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px;max-width:560px}
+.chips li{font-size:14px;padding:6px 12px;border-radius:var(--pill);background:#fff;border:1px solid var(--line)}
+.state{flex:none;display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:var(--pill);background:#fff;border:1px solid var(--line);font-size:15px;font-weight:500;margin-top:10px}
+.state i{width:10px;height:10px;border-radius:50%;background:#b7b8b4;transition:background .3s}
+.state[data-s="1"] i{background:#f0b429}
+.state[data-s="2"] i{background:#2fbf5f}
+.seq canvas{width:100%;height:100%;display:block}
+.seq .foot{width:100%;padding-bottom:28px;display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:14px;color:var(--ink-2)}
+.bar{height:2px;flex:1;max-width:280px;background:var(--line);border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ink)}
+@media (max-width:760px){.seq{height:240vh}.seq .top{flex-direction:column;padding-top:92px;gap:4px}.chips li:nth-child(n+5){display:none}}
+@media (prefers-reduced-motion:reduce){.seq{height:auto}.seq .stick{position:relative;height:auto;min-height:100svh}}
+
+/* full-bleed photo band */
+.band{position:relative;min-height:min(92svh,900px);display:flex;align-items:flex-end;color:#fff;background:var(--night);overflow:hidden}
+.band>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.band::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(8,9,11,.8) 0%,rgba(8,9,11,.25) 45%,rgba(8,9,11,0) 70%)}
+.band .wrap{position:relative;z-index:1;width:100%;padding-bottom:64px}
+.band h2{font-size:clamp(38px,5.4vw,80px);line-height:1;max-width:820px}
+.band p{margin-top:20px;font-size:clamp(17px,1.4vw,20px);color:rgba(255,255,255,.84);max-width:560px}
+.band .btn{margin-top:30px}
+
+/* setup carousel */
+.setup{padding:clamp(80px,11vw,150px) 0 clamp(70px,9vw,120px);background:var(--paper)}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;flex-wrap:wrap}
+.sec-head h2{font-size:clamp(36px,5vw,72px);line-height:1;max-width:760px}
+.sec-head p{max-width:440px;color:var(--ink-2)}
+.track{margin-top:48px;display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:max(var(--gut),calc((100vw - var(--max))/2 + var(--gut)));padding:4px max(var(--gut),calc((100vw - var(--max))/2 + var(--gut))) 24px;scrollbar-width:none}
+.track::-webkit-scrollbar{display:none}
+.slide{flex:0 0 min(500px,84vw);scroll-snap-align:start;margin:0}
+.win{border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.04),0 22px 50px -18px rgba(20,22,26,.28),0 0 0 1px rgba(0,0,0,.08)}
+.win .tb{height:34px;background:#f6f6f4;border-bottom:1px solid #e4e4e0;display:flex;align-items:center;gap:8px;padding:0 14px}
+.win .tb i{width:12px;height:12px;border-radius:50%;background:#ff5f57}.win .tb i:nth-child(2){background:#febc2e}.win .tb i:nth-child(3){background:#28c840}
+.win img{width:100%;height:auto;aspect-ratio:1/1}
+.slide figcaption{margin-top:22px;display:grid;grid-template-columns:auto 1fr;gap:4px 14px}
+.slide figcaption span{grid-row:span 2;width:30px;height:30px;border-radius:50%;border:1px solid var(--ink);display:grid;place-items:center;font-size:14px;font-weight:500}
+.slide figcaption b{font-weight:500;font-size:19px;letter-spacing:-0.02em}
+.slide figcaption small{font-size:15px;color:var(--ink-2);line-height:1.45}
+.ctrl{display:flex;gap:10px;margin-top:18px}
+.ctrl button{width:48px;height:48px;border-radius:12px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer;transition:background .2s}
+.ctrl button:hover{background:var(--mist)}
+.ctrl button:disabled{opacity:.35;cursor:default}
+
+/* features: list + stage */
+.feat{padding:clamp(80px,11vw,150px) 0;background:var(--mist)}
+.feat-grid{margin-top:52px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,64px);align-items:start}
+.flist{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.flist button{width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:20px 0;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:6px 16px;align-items:center;min-height:44px}
+.flist b{font-weight:500;font-size:clamp(19px,1.7vw,23px);letter-spacing:-0.02em;color:var(--ink-2);transition:color .25s}
+.flist small{grid-column:1/-1;font-size:15px;color:var(--ink-2);line-height:1.5;display:none;max-width:460px}
+.flist svg{opacity:0;transition:opacity .25s,transform .4s var(--ease);transform:translateX(-6px)}
+.flist button[aria-selected=true] b{color:var(--ink)}
+.flist button[aria-selected=true] small{display:block}
+.flist button[aria-selected=true] svg{opacity:1;transform:none}
+.stage{position:sticky;top:96px;aspect-ratio:4/3;border-radius:var(--r);overflow:hidden;background:var(--night)}
+.stage figure{position:absolute;inset:0;margin:0;opacity:0;transition:opacity .6s var(--ease)}
+.stage figure.on{opacity:1}
+.stage img{width:100%;height:100%;object-fit:cover}
+.stage .fit{object-fit:contain;background:var(--stone)}
+.stage .tgfit{object-fit:cover;object-position:50% 92%}
+.facebox{position:absolute;left:31%;top:12%;width:22%;height:44%;border:2px solid #ffd43b;border-radius:6px}
+.facebox::after{content:"face";position:absolute;left:-2px;top:-26px;background:#ffd43b;color:#111;font:600 12px/1 Onest,sans-serif;padding:5px 7px;border-radius:4px}
+@media (max-width:860px){.feat-grid{grid-template-columns:1fr}.stage{position:relative;top:0;order:-1}}
+
+/* privacy (dark) */
+.priv{background:var(--night);color:var(--on-night);padding:clamp(80px,11vw,150px) 0}
+.priv h2{font-size:clamp(38px,5.4vw,80px);line-height:1;max-width:900px}
+.priv .wrap>p{margin-top:20px;max-width:600px;color:var(--on-night-2);font-size:clamp(17px,1.4vw,20px)}
+.pcols{margin-top:64px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #2a2c30}
+.pcols div{padding:28px 28px 0 0}
+.pcols div+div{padding-left:28px;border-left:1px solid #2a2c30}
+.pcols svg{width:30px;height:30px;margin-bottom:22px}
+.pcols b{display:block;font-weight:500;font-size:21px;letter-spacing:-0.02em}
+.pcols p{margin-top:8px;color:var(--on-night-2);font-size:15px}
+@media (max-width:760px){.pcols{grid-template-columns:1fr}.pcols div,.pcols div+div{padding:24px 0;border-left:0;border-bottom:1px solid #2a2c30}}
+
+/* specs */
+.specs{padding:clamp(80px,11vw,150px) 0;background:var(--paper)}
+.spec-grid{margin-top:48px;display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:clamp(24px,5vw,80px);align-items:center}
+.spec-grid>img{border-radius:var(--r);width:100%;aspect-ratio:4/3;object-fit:cover}
+dl{margin:0;border-top:1px solid var(--ink)}
+dl div{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}
+dt{color:var(--ink-2);font-size:15px}
+dd{margin:0;font-size:16px}
+@media (max-width:860px){.spec-grid{grid-template-columns:1fr}}
+
+/* faq */
+.faq{padding:0 0 clamp(80px,11vw,150px);background:var(--paper)}
+.faq h2{font-size:clamp(34px,4.4vw,60px);line-height:1}
+.qa{margin-top:36px;border-top:1px solid var(--line);max-width:900px}
+details{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;padding:22px 0;display:flex;justify-content:space-between;gap:24px;align-items:center;font-size:clamp(18px,1.5vw,21px);font-weight:500;letter-spacing:-0.015em}
+summary::-webkit-details-marker{display:none}
+summary svg{flex:none;transition:transform .4s var(--ease)}
+details[open] summary svg{transform:rotate(45deg)}
+details .ans{padding:0 0 24px;color:var(--ink-2);max-width:720px}
+pre{margin:14px 0 0;background:var(--night);color:#e9e9e6;border-radius:10px;padding:16px 18px;font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto}
+.copy{margin-top:10px;border:1px solid var(--line);background:#fff;border-radius:var(--pill);padding:8px 16px;font-size:14px;cursor:pointer;min-height:40px}
+
+/* final */
+.final{background:var(--mist);padding:clamp(80px,10vw,140px) 0 0;overflow:hidden;text-align:center}
+.final h2{font-size:clamp(42px,6.4vw,96px);line-height:.98;letter-spacing:-0.045em}
+.final p{margin:22px auto 0;max-width:520px;color:var(--ink-2);font-size:clamp(17px,1.4vw,20px)}
+.final .btn{margin-top:34px}
+.final .meta{margin-top:14px;font-size:14px;color:var(--ink-2)}
+.final img{width:min(1100px,100%);margin:40px auto 0}
+
+/* footer */
+.ftr{background:var(--night);color:var(--on-night-2);padding:64px 0 40px;font-size:14px}
+.ftr .big{font-size:clamp(64px,14vw,200px);font-weight:600;letter-spacing:-0.06em;line-height:.85;color:var(--on-night)}
+.ftr .row{margin-top:48px;display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;border-top:1px solid #2a2c30;padding-top:24px}
+.ftr .row a{color:var(--on-night);text-decoration:none;margin-right:22px;display:inline-block;padding:6px 0}
+.ftr .row a:hover{text-decoration:underline}
+.ftr .row p{max-width:520px}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:24px;z-index:80;transform:translate(-50%,160%);background:var(--ink);color:#fff;padding:14px 20px;border-radius:14px;font-size:15px;width:max-content;max-width:min(560px,calc(100vw - 32px));box-shadow:0 18px 40px -12px rgba(0,0,0,.45);transition:transform .6s var(--ease)}
+.toast.on{transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+
+<div class="ann"><i aria-hidden="true"></i><span data-i18n="ann">LidCam 2.0: настройка теперь внутри приложения — на казахском, русском и английском.</span></div>
+
+<header class="hdr" id="hdr">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="LidCam">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3.2"/></svg>LidCam</a>
+    <nav class="nav" aria-label="main">
+      <a href="#how" data-i18n="nav_how">Как работает</a>
+      <a href="#setup" data-i18n="nav_setup">Настройка</a>
+      <a href="#specs" data-i18n="nav_specs">Характеристики</a>
+      <a href="#faq" data-i18n="nav_faq">Вопросы</a>
+    </nav>
+    <div class="end">
+      <div class="lang" role="group" aria-label="Language">
+        <button data-lang="kk" aria-pressed="false"><span>KK</span></button>
+        <button data-lang="ru" aria-pressed="true"><span>RU</span></button>
+        <button data-lang="en" aria-pressed="false"><span>EN</span></button>
+      </div>
+      <a class="btn dl" href="LidCam.zip" download="LidCam.zip">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-i18n="dl">Скачать</span></a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero" aria-labelledby="h1">
+    <picture>
+      <source media="(max-width:760px)" srcset="img/hero-m.webp">
+      <img src="img/hero.webp" alt="" fetchpriority="high">
+    </picture>
+    <div class="wrap">
+      <div class="hero-copy">
+        <h1 id="h1"><span data-i18n="h1a">Крышку открыли.</span><span data-i18n="h1b">Ты уже знаешь.</span></h1>
+        <p class="lead" data-i18n="lead">LidCam фотографирует того, кто открыл твой MacBook, и присылает снимок тебе в Telegram.</p>
+        <div class="act">
+          <a class="btn btn-white btn-big dl" href="LidCam.zip" download="LidCam.zip">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-i18n="dl_mac">Скачать для macOS</span></a>
+          <span class="meta" data-i18n="meta">Бесплатно · macOS 14+ · 290 КБ</span>
+        </div>
+      </div>
+    </div>
+    <div class="badges"><div class="wrap"><ul>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.5" r="3.5"/><path d="M9 6l1.5-2h3L15 6"/></svg><span><b data-i18n="b1t">Фронтальная камера</b><small data-i18n="b1d">снимок в момент открытия</small></span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M21 4L3 11l6 2.2M21 4l-3 16-9-6.8M21 4L9 13.2V19l3-3.4"/></svg><span><b>Telegram</b><small data-i18n="b2d">прямо в твой личный чат</small></span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span><b data-i18n="b3t">Без серверов</b><small data-i18n="b3d">снимки видишь только ты</small></span></li>
+    </ul></div></div>
+  </section>
+
+  <section class="seq" id="how" aria-labelledby="seq-h">
+    <div class="stick">
+      <div class="wrap top">
+        <div>
+          <h2 id="seq-h" data-i18n="seq_h">Открыли — сфоткал.</h2>
+          <ul class="chips">
+            <li data-i18n="c1">Снимок при открытии</li>
+            <li data-i18n="c2">Ждёт лицо в кадре</li>
+            <li data-i18n="c3">Работает в фоне</li>
+            <li data-i18n="c4">Не теряет снимки без сети</li>
+            <li data-i18n="c5">Apple Silicon и Intel</li>
+            <li data-i18n="c6">3 языка</li>
+          </ul>
+        </div>
+        <div class="state" id="state" data-s="0" aria-live="polite"><i></i><span id="state-t">Крышка закрыта</span></div>
+      </div>
+      <canvas id="seq" role="img" aria-label="MacBook"></canvas>
+      <div class="wrap foot"><span data-i18n="scroll">Прокрути, чтобы открыть крышку</span><span class="bar"><i id="bar"></i></span></div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="tg-h">
+    <img src="img/phone.webp" alt="" loading="lazy">
+    <div class="wrap">
+      <h2 id="tg-h" data-i18n="tg_h">Снимок уже в Telegram.</h2>
+      <p data-i18n="tg_p">Фото приходит в личный чат с твоим ботом — с датой и временем до секунды. Если лица в кадре нет, LidCam так и подпишет.</p>
+      <a class="btn btn-white dl" href="LidCam.zip" download="LidCam.zip"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-i18n="dl_mac">Скачать для macOS</span></a>
+    </div>
+  </section>
+
+  <section class="setup" id="setup" aria-labelledby="setup-h">
+    <div class="wrap sec-head">
+      <h2 id="setup-h" data-i18n="setup_h">Настройка за пару минут</h2>
+      <div>
+        <p data-i18n="setup_p">Без Терминала. Мастер внутри приложения сам проведёт по шагам: создать бота, проверить токен, привязать чат, разрешить камеру.</p>
+        <div class="ctrl">
+          <button id="prev" aria-label="Previous"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button id="next" aria-label="Next"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+      </div>
+    </div>
+    <div class="track" id="track" tabindex="0" aria-label="Setup steps"></div>
+  </section>
+
+  <section class="feat" aria-labelledby="feat-h">
+    <div class="wrap">
+      <div class="sec-head"><h2 id="feat-h" data-i18n="feat_h">Всё нужное. Ничего лишнего.</h2></div>
+      <div class="feat-grid">
+        <ul class="flist" id="flist" role="tablist" aria-orientation="vertical"></ul>
+        <div class="stage" id="stage" role="tabpanel"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="priv" aria-labelledby="priv-h">
+    <div class="wrap">
+      <h2 id="priv-h" data-i18n="priv_h">Только твоё.</h2>
+      <p data-i18n="priv_p">У LidCam нет своих серверов. Снимок идёт с твоего Mac сразу в твой Telegram — мы его не видим, потому что его у нас просто нет.</p>
+      <div class="pcols">
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M6.3 6.3l11.4 11.4"/></svg><b data-i18n="p1t">Ноль серверов</b><p data-i18n="p1d">Никакого облака посередине и никаких аккаунтов LidCam.</p></div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3M21 12v2"/></svg><b data-i18n="p2t">Связка ключей macOS</b><p data-i18n="p2d">Токен бота хранится там же, где твои пароли.</p></div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><b data-i18n="p3t">Твой бот, твой чат</b><p data-i18n="p3d">Снимки получает только чат, который ты сам привязал.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="specs" id="specs" aria-labelledby="specs-h">
+    <div class="wrap">
+      <div class="sec-head"><h2 id="specs-h" data-i18n="specs_h">Характеристики</h2></div>
+      <div class="spec-grid">
+        <img src="img/closed.webp" alt="" loading="lazy">
+        <dl id="spec"></dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="faq" id="faq" aria-labelledby="faq-h">
+    <div class="wrap">
+      <h2 id="faq-h" data-i18n="faq_h">Вопросы</h2>
+      <div class="qa" id="qa"></div>
+    </div>
+  </section>
+
+  <section class="final" aria-labelledby="final-h">
+    <div class="wrap">
+      <h2 id="final-h" data-i18n="final_h">Поставь LidCam сегодня.</h2>
+      <p data-i18n="final_p">Пара минут на настройку — и ты всегда знаешь, кто открывал твой MacBook.</p>
+      <a class="btn btn-black btn-big dl" href="LidCam.zip" download="LidCam.zip"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-i18n="dl_mac">Скачать для macOS</span></a>
+      <div class="meta" data-i18n="meta">Бесплатно · macOS 14+ · 290 КБ</div>
+      <img src="img/studio.webp" alt="" loading="lazy">
+    </div>
+  </section>
+</main>
+
+<footer class="ftr">
+  <div class="wrap">
+    <div class="big">LidCam</div>
+    <div class="row">
+      <div><a href="#how" data-i18n="nav_how">Как работает</a><a href="#setup" data-i18n="nav_setup">Настройка</a><a href="#faq" data-i18n="nav_faq">Вопросы</a><a class="dl" href="LidCam.zip" download="LidCam.zip" data-i18n="dl">Скачать</a></div>
+      <p data-i18n="foot">LidCam — инструмент защиты твоего собственного устройства. Устанавливай его только на свой Mac. © 2026</p>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const T = {
+ kk:{
+  ann:"LidCam 2.0: баптау енді бағдарламаның ішінде — қазақ, орыс және ағылшын тілдерінде.",
+  nav_how:"Қалай жұмыс істейді", nav_setup:"Баптау", nav_specs:"Сипаттамалар", nav_faq:"Сұрақтар",
+  dl:"Жүктеу", dl_mac:"macOS үшін жүктеу", meta:"Тегін · macOS 14+ · 290 КБ",
+  h1a:"Қақпақты ашты.", h1b:"Сен бірден білесің.",
+  lead:"LidCam MacBook-ыңды ашқан адамды суретке түсіріп, суретті Telegram-ыңа жібереді.",
+  b1t:"Алдыңғы камера", b1d:"ашылған сәтте сурет", b2d:"тікелей жеке чатыңа", b3t:"Серверсіз", b3d:"суреттерді тек сен көресің",
+  seq_h:"Ашты — түсірді.",
+  c1:"Ашылғанда сурет", c2:"Кадрда бетті күтеді", c3:"Фонда жұмыс істейді", c4:"Желісіз суретті жоғалтпайды", c5:"Apple Silicon және Intel", c6:"3 тіл",
+  st0:"Қақпақ жабық", st1:"Қақпақты көтеріп жатыр", st2:"Камера суретке түсірді", scroll:"Қақпақты ашу үшін төмен айнал",
+  tg_h:"Сурет Telegram-да тұр.",
+  tg_p:"Сурет өз ботыңмен жеке чатқа келеді — күні мен уақыты секундына дейін. Кадрда бет болмаса, LidCam соны жазып қояды.",
+  setup_h:"Бірнеше минутта баптау",
+  setup_p:"Терминалсыз. Бағдарлама ішіндегі көмекші бәрін қадам-қадаммен көрсетеді: бот жасау, токенді тексеру, чатты байланыстыру, камераға рұқсат беру.",
+  steps:[["Танысу","Не болатынын және не үшін екенін қысқаша түсіндіреді."],["Бот және токен","@BotFather-де үш қадам, токенді қоясың — LidCam оны өзі тексереді."],["Чатты байланыстыру","Ботыңда Start басасың — чат байланысты, суреттер тек сонда кетеді."],["Камера","macOS камерасына бір рет рұқсат сұрайды."],["Дайын","LidCam автоіске қосуды қосып, мәзір жолына кетеді."]],
+  feat_h:"Керегінің бәрі. Артығы жоқ.",
+  feats:[["Ашылғанда сурет","Қақпақ көтерілген бойда LidCam алдыңғы камераны қосады."],["Кадрда бетті күтеді","Apple Vision бетті табады, сурет адам шынымен экран алдында тұрғанда түсіріледі. 8 секундта бет табылмаса, соңғы кадр жіберіледі."],["Тікелей Telegram-ға","Өз ботың арқылы. Аккаунт та, жазылым да керек емес."],["Фонда жұмыс істейді","Жүйеге кіргенде өзі қосылып, мәзір жолында тұрады. Сол жерден тексеру суретін жіберуге болады."],["Суретті жоғалтпайды","Интернет жоқ па — сурет дискіде күтіп, желі келгенде өзі кетеді."],["Құпия","Токен macOS кілттер тізбегінде. LidCam серверлері жоқ — сурет Mac-тан тура Telegram-ға барады."]],
+  priv_h:"Тек сенікі.",
+  priv_p:"LidCam-ның өз серверлері жоқ. Сурет Mac-ыңнан тура Telegram-ыңа барады — біз оны көрмейміз, себебі ол бізде жоқ.",
+  p1t:"Нөл сервер", p1d:"Ортада бұлт та, LidCam аккаунты да жоқ.", p2t:"macOS кілттер тізбегі", p2d:"Бот токені құпиясөздерің тұрған жерде сақталады.", p3t:"Өз ботың, өз чатың", p3d:"Суреттерді тек өзің байланыстырған чат алады.",
+  specs_h:"Сипаттамалар",
+  spec:[["Жүйе","macOS 14 Sonoma және жаңасы"],["Mac","Apple Silicon немесе Intel процессорлы MacBook"],["Камера","Кіріктірілген алдыңғы камера"],["Көлемі","290 КБ"],["Тілдер","Қазақша, Русский, English"],["Бағасы","Тегін"],["Деректер","Токен — кілттер тізбегінде, суреттер — тек өз Telegram-ыңа"]],
+  faq_h:"Сұрақтар",
+  qa:[["macOS ашуға рұқсат бермесе ше?","<p>LidCam әзірге Apple-да нотариаттан өтпеген, сондықтан алғаш ашқанда macOS ескертеді. «Жүйе параметрлері → Құпиялылық және қауіпсіздік» бөлімін ашып, LidCam жанындағы «Бәрібір ашу» түймесін бас. Бұл бір рет қана керек.</p>"],["Бұл қауіпсіз бе?","<p>Иә. Бот токені macOS кілттер тізбегінде сақталады, суреттер тек сен байланыстырған чатқа жіберіледі. Сыртқы сервистерге ештеңе кетпейді.</p>"],["Интернет болмаса ше?","<p>Сурет дискіде сақталып, желі пайда болған бойда өзі жіберіледі.</p>"],["Қалай толық өшіремін?","<p>Терминалда мына командаларды орында, сосын LidCam.app-ты Себетке жылжыт:</p>"],["Бұл не үшін керек?","<p>Сенсіз өз ноутбугыңды кім ашқанын білу үшін. Бұл — өз құрылғыңды қорғау құралы, оны тек өз Mac-ыңа орнат.</p>"]],
+  copy:"Көшіру", copied:"Көшірілді",
+  final_h:"LidCam-ды бүгін орнат.", final_p:"Баптауға бірнеше минут — және сен MacBook-ыңды кім ашқанын әрқашан білесің.",
+  foot:"LidCam — өз құрылғыңды қорғау құралы. Оны тек өз Mac-ыңа орнат. © 2026",
+  toast:"Жүктеу басталды. «Жүктеулер» ішіндегі LidCam.zip-ті ашып, LidCam-ды іске қос.",
+  title:"LidCam — MacBook-ыңды кім ашқанын біл"
+ },
+ ru:{
+  ann:"LidCam 2.0: настройка теперь внутри приложения — на казахском, русском и английском.",
+  nav_how:"Как работает", nav_setup:"Настройка", nav_specs:"Характеристики", nav_faq:"Вопросы",
+  dl:"Скачать", dl_mac:"Скачать для macOS", meta:"Бесплатно · macOS 14+ · 290 КБ",
+  h1a:"Крышку открыли.", h1b:"Ты уже знаешь.",
+  lead:"LidCam фотографирует того, кто открыл твой MacBook, и присылает снимок тебе в Telegram.",
+  b1t:"Фронтальная камера", b1d:"снимок в момент открытия", b2d:"прямо в твой личный чат", b3t:"Без серверов", b3d:"снимки видишь только ты",
+  seq_h:"Открыли — сфоткал.",
+  c1:"Снимок при открытии", c2:"Ждёт лицо в кадре", c3:"Работает в фоне", c4:"Не теряет снимки без сети", c5:"Apple Silicon и Intel", c6:"3 языка",
+  st0:"Крышка закрыта", st1:"Крышку поднимают", st2:"Камера сделала снимок", scroll:"Прокрути, чтобы открыть крышку",
+  tg_h:"Снимок уже в Telegram.",
+  tg_p:"Фото приходит в личный чат с твоим ботом — с датой и временем до секунды. Если лица в кадре нет, LidCam так и подпишет.",
+  setup_h:"Настройка за пару минут",
+  setup_p:"Без Терминала. Мастер внутри приложения сам проведёт по шагам: создать бота, проверить токен, привязать чат, разрешить камеру.",
+  steps:[["Знакомство","Коротко объясняет, что будет происходить и зачем."],["Бот и токен","Три шага в @BotFather, вставляешь токен — LidCam сам его проверит."],["Привязка чата","Жмёшь Start в своём боте — чат привязан, снимки уходят только туда."],["Камера","Один запрос доступа к камере macOS."],["Готово","LidCam включает автозапуск и уходит в строку меню."]],
+  feat_h:"Всё нужное. Ничего лишнего.",
+  feats:[["Снимок при открытии","Как только крышка поднимается, LidCam включает фронтальную камеру."],["Ждёт лицо в кадре","Apple Vision находит лицо, и снимок делается, когда человек действительно перед экраном. Нет лица за 8 секунд — уйдёт последний кадр."],["Прямо в Telegram","Через твоего собственного бота. Ни аккаунтов, ни подписок."],["Работает в фоне","Запускается при входе в систему и живёт в строке меню. Оттуда же — проверочный снимок."],["Не теряет снимки","Нет интернета — снимок ждёт на диске и уходит сам, как только сеть вернётся."],["Приватно","Токен хранится в Связке ключей macOS. Серверов у LidCam нет — снимок идёт с Mac прямо в Telegram."]],
+  priv_h:"Только твоё.",
+  priv_p:"У LidCam нет своих серверов. Снимок идёт с твоего Mac сразу в твой Telegram — мы его не видим, потому что его у нас просто нет.",
+  p1t:"Ноль серверов", p1d:"Никакого облака посередине и никаких аккаунтов LidCam.", p2t:"Связка ключей macOS", p2d:"Токен бота хранится там же, где твои пароли.", p3t:"Твой бот, твой чат", p3d:"Снимки получает только чат, который ты сам привязал.",
+  specs_h:"Характеристики",
+  spec:[["Система","macOS 14 Sonoma и новее"],["Mac","MacBook на Apple Silicon или Intel"],["Камера","Встроенная фронтальная"],["Размер","290 КБ"],["Языки","Қазақша, Русский, English"],["Цена","Бесплатно"],["Данные","Токен — в Связке ключей, снимки — только в твой Telegram"]],
+  faq_h:"Вопросы",
+  qa:[["macOS не даёт открыть — что делать?","<p>LidCam пока не нотаризован в Apple, поэтому при первом запуске macOS предупредит. Открой «Системные настройки → Конфиденциальность и безопасность» и нажми «Всё равно открыть» рядом с LidCam. Это нужно один раз.</p>"],["Это безопасно?","<p>Да. Токен бота хранится в Связке ключей macOS, а снимки отправляются только в чат, который ты привязал. Ничего не уходит на сторонние сервисы.</p>"],["А если нет интернета?","<p>Снимок сохраняется на диске и отправится сам, как только появится сеть.</p>"],["Как полностью удалить?","<p>Выполни в Терминале команды ниже, потом перемести LidCam.app в Корзину:</p>"],["Для чего это нужно?","<p>Чтобы знать, кто открывает твой собственный ноутбук без тебя. Это инструмент защиты своего устройства — ставь его только на свой Mac.</p>"]],
+  copy:"Скопировать", copied:"Скопировано",
+  final_h:"Поставь LidCam сегодня.", final_p:"Пара минут на настройку — и ты всегда знаешь, кто открывал твой MacBook.",
+  foot:"LidCam — инструмент защиты твоего собственного устройства. Устанавливай его только на свой Mac. © 2026",
+  toast:"Загрузка началась. Открой LidCam.zip в «Загрузках» и запусти LidCam.",
+  title:"LidCam — узнай, кто открыл твой MacBook"
+ },
+ en:{
+  ann:"LidCam 2.0: setup now lives inside the app — in Kazakh, Russian and English.",
+  nav_how:"How it works", nav_setup:"Setup", nav_specs:"Specs", nav_faq:"FAQ",
+  dl:"Download", dl_mac:"Download for macOS", meta:"Free · macOS 14+ · 290 KB",
+  h1a:"Lid opened.", h1b:"You already know.",
+  lead:"LidCam photographs whoever opens your MacBook and sends the shot to your Telegram.",
+  b1t:"Front camera", b1d:"a shot the moment it opens", b2d:"straight to your private chat", b3t:"No servers", b3d:"only you see the photos",
+  seq_h:"Opened. Captured.",
+  c1:"Photo on open", c2:"Waits for a face", c3:"Runs in the background", c4:"Keeps shots when offline", c5:"Apple Silicon & Intel", c6:"3 languages",
+  st0:"Lid closed", st1:"Lid going up", st2:"Photo taken", scroll:"Scroll to open the lid",
+  tg_h:"It's already in Telegram.",
+  tg_p:"The photo lands in a private chat with your own bot — date and time to the second. No face in frame? LidCam says so in the caption.",
+  setup_h:"Set up in a couple of minutes",
+  setup_p:"No Terminal. The in-app guide takes you step by step: create a bot, check the token, link your chat, allow the camera.",
+  steps:[["Welcome","A short explanation of what will happen and why."],["Bot & token","Three steps in @BotFather, paste the token — LidCam checks it for you."],["Link your chat","Tap Start in your bot — the chat is linked, photos go only there."],["Camera","One macOS camera permission prompt."],["Done","LidCam turns on autostart and moves to the menu bar."]],
+  feat_h:"Everything it needs. Nothing it doesn't.",
+  feats:[["Photo on open","The moment the lid goes up, LidCam turns on the front camera."],["Waits for a face","Apple Vision finds a face, so the shot is taken when someone is really in front of the screen. No face within 8 seconds — the last frame is sent."],["Straight to Telegram","Through your own bot. No accounts, no subscriptions."],["Runs in the background","Starts at login and lives in the menu bar. A test photo is one click away there."],["Never drops a shot","No internet? The photo waits on disk and sends itself once you're back online."],["Private","The token lives in the macOS Keychain. LidCam has no servers — the photo goes from your Mac straight to Telegram."]],
+  priv_h:"Yours only.",
+  priv_p:"LidCam has no servers of its own. The photo goes from your Mac straight to your Telegram — we can't see it, because we never have it.",
+  p1t:"Zero servers", p1d:"No cloud in the middle and no LidCam accounts.", p2t:"macOS Keychain", p2d:"The bot token is kept where your passwords live.", p3t:"Your bot, your chat", p3d:"Only the chat you linked yourself receives the photos.",
+  specs_h:"Specs",
+  spec:[["System","macOS 14 Sonoma or later"],["Mac","MacBook with Apple Silicon or Intel"],["Camera","Built-in front camera"],["Size","290 KB"],["Languages","Қазақша, Русский, English"],["Price","Free"],["Data","Token in the Keychain, photos only to your Telegram"]],
+  faq_h:"FAQ",
+  qa:[["macOS won't let me open it — what now?","<p>LidCam isn't notarized by Apple yet, so macOS warns you on first launch. Open System Settings → Privacy &amp; Security and click “Open Anyway” next to LidCam. You only do this once.</p>"],["Is it safe?","<p>Yes. The bot token is stored in the macOS Keychain, and photos go only to the chat you linked. Nothing goes to third-party services.</p>"],["What if there's no internet?","<p>The photo is saved to disk and sends itself as soon as you're back online.</p>"],["How do I remove it completely?","<p>Run the commands below in Terminal, then move LidCam.app to the Trash:</p>"],["What is it for?","<p>To know who opens your own laptop when you're not around. It's a tool to protect your own device — install it only on your own Mac.</p>"]],
+  copy:"Copy", copied:"Copied",
+  final_h:"Get LidCam today.", final_p:"A couple of minutes to set up — and you always know who opened your MacBook.",
+  foot:"LidCam is a tool to protect your own device. Install it only on your own Mac. © 2026",
+  toast:"Download started. Open LidCam.zip in Downloads and launch LidCam.",
+  title:"LidCam — see who opens your MacBook"
+ }
+};
+
+const UNINSTALL = `launchctl bootout gui/$UID/local.lidcam
+security delete-generic-password -s local.lidcam
+rm -f ~/Library/LaunchAgents/local.lidcam.plist
+rm -rf ~/Library/Application\\ Support/LidCam`;
+
+const FEAT_IMG = [
+  '<img src="img/macro.webp" alt="" loading="lazy">',
+  '<img src="img/webcam.webp" alt="" loading="lazy"><span class="facebox" aria-hidden="true"></span>',
+  '<img class="tgfit" src="img/tg.webp" alt="" loading="lazy">',
+  '<img src="img/closed.webp" alt="" loading="lazy">',
+  '<img class="fit" src="img/studio.webp" alt="" loading="lazy">',
+  '<img class="fit" data-setup alt="" loading="lazy">'
+];
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let lang = 'ru', feat = 0;
+
+function renderLists(){
+  const t = T[lang];
+  $('#track').innerHTML = t.steps.map((s,i) => `
+    <figure class="slide">
+      <div class="win"><div class="tb"><i></i><i></i><i></i></div>
+        <img src="img/setup-${lang}-${i}.webp" alt="${esc(s[0])}" width="1120" height="1120" loading="${i < 2 ? 'eager' : 'lazy'}"></div>
+      <figcaption><span>${i+1}</span><b>${esc(s[0])}</b><small>${esc(s[1])}</small></figcaption>
+    </figure>`).join('');
+  $('#flist').innerHTML = t.feats.map((f,i) => `
+    <li><button role="tab" aria-controls="stage" aria-selected="${i === feat}">
+      <b>${esc(f[0])}</b><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      <small>${esc(f[1])}</small></button></li>`).join('');
+  $('#spec').innerHTML = t.spec.map(r => `<div><dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd></div>`).join('');
+  $('#qa').innerHTML = t.qa.map((q,i) => `
+    <details${i === 0 ? ' open' : ''}><summary>${esc(q[0])}<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
+      <div class="ans">${q[1]}${i === 3 ? `<pre id="cmd">${esc(UNINSTALL)}</pre><button class="copy" id="copy">${esc(t.copy)}</button>` : ''}</div></details>`).join('');
+  const setupImg = document.querySelector('[data-setup]');
+  if (setupImg) setupImg.src = `img/setup-${lang}-1.webp`;
+  updateCtrl();
+}
+
+function setLang(l){
+  if (!T[l]) l = 'ru';
+  lang = l;
+  document.documentElement.lang = l;
+  document.title = T[l].title;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const v = T[l][el.dataset.i18n];
+    if (typeof v === 'string') el.textContent = v;
+  });
+  document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
+  renderLists();
+  updateSeqState(true);
+  try { localStorage.setItem('lidcam_lang', l); } catch(e){}
+}
+
+// features: list on the left, picture on the right
+$('#stage').innerHTML = FEAT_IMG.map((h,i) => `<figure class="${i === 0 ? 'on' : ''}">${h}</figure>`).join('');
+function pickFeat(i){
+  if (i < 0) return;
+  feat = i;
+  document.querySelectorAll('#stage figure').forEach((f,k) => f.classList.toggle('on', k === i));
+  document.querySelectorAll('#flist button').forEach((b,k) => b.setAttribute('aria-selected', String(k === i)));
+}
+const featIndex = e => { const b = e.target.closest('#flist button'); return b ? [...document.querySelectorAll('#flist button')].indexOf(b) : -1; };
+$('#flist').addEventListener('click', e => pickFeat(featIndex(e)));
+$('#flist').addEventListener('focusin', e => pickFeat(featIndex(e)));
+$('#flist').addEventListener('mouseover', e => { if (matchMedia('(hover:hover)').matches) pickFeat(featIndex(e)); });
+
+document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+
+// copy the uninstall commands
+document.addEventListener('click', async e => {
+  if (e.target.id !== 'copy') return;
+  try { await navigator.clipboard.writeText(UNINSTALL); e.target.textContent = T[lang].copied; }
+  catch(err) { const r = document.createRange(); r.selectNodeContents($('#cmd')); getSelection().removeAllRanges(); getSelection().addRange(r); }
+});
+
+// every "Download" is a plain link to the file; here we only show a hint
+let toastTimer;
+document.addEventListener('click', e => {
+  if (!e.target.closest('a.dl')) return;
+  const t = $('#toast');
+  t.textContent = T[lang].toast;
+  t.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('on'), 6000);
+});
+
+// header: see-through over the hero photo, solid elsewhere
+const hdr = $('#hdr'), hero = $('.hero');
+function onScrollHeader(){
+  const y = hdr.getBoundingClientRect().bottom, r = hero.getBoundingClientRect();
+  hdr.classList.toggle('solid', !(r.top < y && r.bottom > y));
+}
+
+// carousel
+const track = $('#track');
+const stepW = () => (track.querySelector('.slide')?.getBoundingClientRect().width || 400) + 20;
+function updateCtrl(){
+  $('#prev').disabled = track.scrollLeft < 8;
+  $('#next').disabled = track.scrollLeft + track.clientWidth > track.scrollWidth - 8;
+}
+$('#prev').addEventListener('click', () => track.scrollBy({left: -stepW(), behavior: 'smooth'}));
+$('#next').addEventListener('click', () => track.scrollBy({left: stepW(), behavior: 'smooth'}));
+track.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') { track.scrollBy({left: stepW(), behavior: 'smooth'}); e.preventDefault(); }
+  if (e.key === 'ArrowLeft') { track.scrollBy({left: -stepW(), behavior: 'smooth'}); e.preventDefault(); }
+});
+track.addEventListener('scroll', updateCtrl, {passive: true});
+
+// lid opening, scrubbed by scroll
+const N = 36, frames = [], seqSec = $('.seq'), canvas = $('#seq'), ctx = canvas.getContext('2d');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let loaded = false, lastFrame = -1, seqState = -1;
+function progress(){
+  if (reduce) return 1;
+  const r = seqSec.getBoundingClientRect(), total = r.height - innerHeight;
+  return Math.min(1, Math.max(0, -r.top / (total || 1)));
+}
+function updateSeqState(force, p){
+  if (p === undefined) p = progress();
+  const s = p < 0.06 ? 0 : (p < 0.84 ? 1 : 2);
+  if (!force && s === seqState) return;
+  seqState = s;
+  $('#state').dataset.s = s;
+  $('#state-t').textContent = T[lang]['st' + s];
+}
+function draw(force){
+  const p = progress(), f = Math.round(p * (N - 1));
+  $('#bar').style.width = (p * 100).toFixed(1) + '%';
+  updateSeqState(false, p);
+  if (!force && f === lastFrame) return;
+  let im = null;
+  for (let k = f; k >= 0; k--) { const c = frames[k]; if (c && c.complete && c.naturalWidth) { im = c; break; } }
+  if (!im) return;
+  lastFrame = im === frames[f] ? f : -1;
+  const cw = canvas.width, ch = canvas.height;
+  const s = Math.min(cw / im.naturalWidth, ch / im.naturalHeight) * 1.04;
+  const w = im.naturalWidth * s, h = im.naturalHeight * s;
+  ctx.clearRect(0, 0, cw, ch);
+  ctx.drawImage(im, (cw - w) / 2, (ch - h) / 2, w, h);
+}
+function loadFrames(){
+  if (loaded) return;
+  loaded = true;
+  for (let i = 0; i < N; i++) {
+    const im = new Image();
+    im.decoding = 'async';
+    im.onload = () => draw(true);
+    im.src = `img/seq/${String(i).padStart(2, '0')}.webp`;
+    frames[i] = im;
+  }
+}
+function sizeCanvas(){
+  const r = canvas.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
+  canvas.width = Math.max(1, Math.round(r.width * d));
+  canvas.height = Math.max(1, Math.round(r.height * d));
+  draw(true);
+}
+const seqObs = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) loadFrames(); }, {rootMargin: '900px 0px'});
+seqObs.observe(seqSec);
+
+let ticking = false;
+addEventListener('scroll', () => {
+  if (ticking) return;
+  ticking = true;
+  requestAnimationFrame(() => { ticking = false; onScrollHeader(); draw(false); });
+}, {passive: true});
+addEventListener('resize', () => { sizeCanvas(); updateCtrl(); });
+
+// boot
+let start = '';
+try { start = localStorage.getItem('lidcam_lang') || ''; } catch(e){}
+if (!T[start]) { const nl = (navigator.language || 'ru').toLowerCase(); start = nl.startsWith('kk') ? 'kk' : nl.startsWith('en') ? 'en' : 'ru'; }
+setLang(start);
+onScrollHeader();
+sizeCanvas();
+}
+</script>
+</body>
+</html>
