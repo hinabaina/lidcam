@@ -93,6 +93,8 @@ p{margin:0;text-wrap:pretty}
 .hero p.lead{margin-top:24px;font-size:clamp(18px,1.6vw,21px);line-height:1.45;color:rgba(255,255,255,.84);max-width:520px}
 .hero .act{margin-top:34px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
 .hero .meta{font-size:14px;color:rgba(255,255,255,.72)}
+.hero .alt{flex-basis:100%;font-size:14px;color:#fff;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.45);width:max-content}
+.hero .alt:hover{text-decoration-color:#fff}
 .badges{position:relative;z-index:1;border-top:1px solid rgba(255,255,255,.22)}
 .badges ul{list-style:none;margin:0;padding:18px 0 22px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .badges li{display:flex;gap:14px;align-items:center;font-size:14px;line-height:1.3}
@@ -283,6 +285,7 @@ pre{margin:14px 0 0;background:var(--night);color:#e9e9e6;border-radius:10px;pad
           <a class="btn btn-white btn-big dl" href="LidCam.zip" download="LidCam.zip">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-i18n="dl_mac">Скачать для macOS</span></a>
           <span class="meta" data-i18n="meta">Бесплатно · macOS 14+ · 290 КБ</span>
+          <a class="alt dl" id="alt" href="LidCam-Windows.exe" download="LidCam-Windows.exe" data-i18n="alt_os">Есть версия для Windows</a>
         </div>
       </div>
     </div>
@@ -403,9 +406,10 @@ pre{margin:14px 0 0;background:var(--night);color:#e9e9e6;border-radius:10px;pad
 {
 const T = {
  kk:{
-  ann:"LidCam 2.0: баптау енді бағдарламаның ішінде — қазақ, орыс және ағылшын тілдерінде.",
+  ann:"LidCam 2.0: енді Windows-та да (бета). Баптау — бағдарламаның ішінде, үш тілде.",
   nav_how:"Қалай жұмыс істейді", nav_setup:"Баптау", nav_specs:"Сипаттамалар", nav_faq:"Сұрақтар",
   dl:"Жүктеу", dl_mac:"macOS үшін жүктеу", meta:"Тегін · macOS 14+ · 290 КБ",
+  dl_win:"Windows үшін жүктеу", meta_win:"Тегін · Windows 10 және 11 · 130 КБ · бета", alt_os:"Windows нұсқасы бар", alt_os_win:"macOS нұсқасы бар",
   h1a:"Қақпақты ашты.", h1b:"Сен бірден білесің.",
   lead:"LidCam MacBook-ыңды ашқан адамды суретке түсіріп, суретті Telegram-ыңа жібереді.",
   b1t:"Алдыңғы камера", b1d:"ашылған сәтте сурет", b2d:"тікелей жеке чатыңа", b3t:"Серверсіз", b3d:"суреттерді тек сен көресің",
@@ -423,20 +427,22 @@ const T = {
   priv_p:"LidCam-ның өз серверлері жоқ. Сурет Mac-ыңнан тура Telegram-ыңа барады — біз оны көрмейміз, себебі ол бізде жоқ.",
   p1t:"Нөл сервер", p1d:"Ортада бұлт та, LidCam аккаунты да жоқ.", p2t:"macOS кілттер тізбегі", p2d:"Бот токені құпиясөздерің тұрған жерде сақталады.", p3t:"Өз ботың, өз чатың", p3d:"Суреттерді тек өзің байланыстырған чат алады.",
   specs_h:"Сипаттамалар",
-  spec:[["Жүйе","macOS 14 Sonoma және жаңасы"],["Mac","Apple Silicon немесе Intel процессорлы MacBook"],["Камера","Кіріктірілген алдыңғы камера"],["Көлемі","290 КБ"],["Тілдер","Қазақша, Русский, English"],["Бағасы","Тегін"],["Деректер","Токен — кілттер тізбегінде, суреттер — тек өз Telegram-ыңа"]],
+  spec:[["Жүйе","macOS 14 Sonoma және жаңасы"],["Mac","Apple Silicon немесе Intel процессорлы MacBook"],["Камера","Кіріктірілген алдыңғы камера"],["Windows","Windows 10 және 11, камерасы бар ноутбук (бета)"],["Көлемі","290 КБ"],["Тілдер","Қазақша, Русский, English"],["Бағасы","Тегін"],["Деректер","Токен — кілттер тізбегінде, суреттер — тек өз Telegram-ыңа"]],
   faq_h:"Сұрақтар",
-  qa:[["macOS ашуға рұқсат бермесе ше?","<p>LidCam әзірге Apple-да нотариаттан өтпеген, сондықтан алғаш ашқанда macOS ескертеді. «Жүйе параметрлері → Құпиялылық және қауіпсіздік» бөлімін ашып, LidCam жанындағы «Бәрібір ашу» түймесін бас. Бұл бір рет қана керек.</p>"],["Бұл қауіпсіз бе?","<p>Иә. Бот токені macOS кілттер тізбегінде сақталады, суреттер тек сен байланыстырған чатқа жіберіледі. Сыртқы сервистерге ештеңе кетпейді.</p>"],["Интернет болмаса ше?","<p>Сурет дискіде сақталып, желі пайда болған бойда өзі жіберіледі.</p>"],["Қалай толық өшіремін?","<p>Терминалда мына командаларды орында, сосын LidCam.app-ты Себетке жылжыт:</p>"],["Бұл не үшін керек?","<p>Сенсіз өз ноутбугыңды кім ашқанын білу үшін. Бұл — өз құрылғыңды қорғау құралы, оны тек өз Mac-ыңа орнат.</p>"]],
+  qa:[["macOS ашуға рұқсат бермесе ше?","<p>LidCam әзірге Apple-да нотариаттан өтпеген, сондықтан алғаш ашқанда macOS ескертеді. «Жүйе параметрлері → Құпиялылық және қауіпсіздік» бөлімін ашып, LidCam жанындағы «Бәрібір ашу» түймесін бас. Бұл бір рет қана керек.</p>"],["Бұл қауіпсіз бе?","<p>Иә. Бот токені macOS кілттер тізбегінде сақталады, суреттер тек сен байланыстырған чатқа жіберіледі. Сыртқы сервистерге ештеңе кетпейді.</p>"],["Интернет болмаса ше?","<p>Сурет дискіде сақталып, желі пайда болған бойда өзі жіберіледі.</p>"],["Қалай толық өшіремін?","<p>Терминалда мына командаларды орында, сосын LidCam.app-ты Себетке жылжыт:</p>"],["Бұл не үшін керек?","<p>Сенсіз өз ноутбугыңды кім ашқанын білу үшін. Бұл — өз құрылғыңды қорғау құралы, оны тек өз Mac-ыңа орнат.</p>"],["Windows-та жұмыс істей ме?","<p>Иә, Windows 10 және 11 ноутбуктеріне арналған бета: <a class=\"dl\" href=\"LidCam-Windows.exe\" download=\"LidCam-Windows.exe\">Windows үшін жүктеу</a>. Баптауы сол: үш тілдегі шебер, бот, чат, камера. LidCam әкімші құқығынсыз тек сенің есептік жазбаңа орнатылады және Windows-қа кірген сайын өзі қосылады. Windows «компьютеріңізді қорғады» десе, «Подробнее / More info» → «Выполнить в любом случае / Run anyway» бас. Өшіру: Параметрлер → Қолданбалар → LidCam → Жою.</p>"]],
   copy:"Көшіру", copied:"Көшірілді",
   final_h:"LidCam-ды бүгін орнат.", final_p:"Баптауға бірнеше минут — және сен MacBook-ыңды кім ашқанын әрқашан білесің.",
   foot:"LidCam — өз құрылғыңды қорғау құралы. Оны тек өз Mac-ыңа орнат. © 2026",
   toast:"Жүктеу басталды. Іске қосу:", close:"Жабу",
+  toast_steps_win:["«Жүктеулер» ішіндегі LidCam-Windows.exe файлын аш.","Браузер сирек файл деп ескертсе, <b>Сақтау</b> таңда. Windows «компьютеріңізді қорғады» десе, <b>Подробнее / More info</b> → <b>Выполнить в любом случае / Run anyway</b> бас.","Баптау шеберінен өт — 2 минут. Бұл бір рет қана керек."],
   toast_steps:["«Жүктеулер» ішіндегі LidCam.zip-ті ашып, LidCam-ды іске қос.","macOS «тексеру мүмкін болмады» десе, <b>Дайын</b> түймесін бас.","<b>Жүйе параметрлері → Құпиялылық және қауіпсіздік</b> бөлімінде <b>Бәрібір ашу</b> түймесін бас. Бұл бір рет қана керек."],
   title:"LidCam — MacBook-ыңды кім ашқанын біл"
  },
  ru:{
-  ann:"LidCam 2.0: настройка теперь внутри приложения — на казахском, русском и английском.",
+  ann:"LidCam 2.0: теперь и для Windows (бета). Настройка — внутри приложения, на трёх языках.",
   nav_how:"Как работает", nav_setup:"Настройка", nav_specs:"Характеристики", nav_faq:"Вопросы",
   dl:"Скачать", dl_mac:"Скачать для macOS", meta:"Бесплатно · macOS 14+ · 290 КБ",
+  dl_win:"Скачать для Windows", meta_win:"Бесплатно · Windows 10 и 11 · 130 КБ · бета", alt_os:"Есть версия для Windows", alt_os_win:"Есть версия для macOS",
   h1a:"Крышку открыли.", h1b:"Ты уже знаешь.",
   lead:"LidCam фотографирует того, кто открыл твой MacBook, и присылает снимок тебе в Telegram.",
   b1t:"Фронтальная камера", b1d:"снимок в момент открытия", b2d:"прямо в твой личный чат", b3t:"Без серверов", b3d:"снимки видишь только ты",
@@ -454,20 +460,22 @@ const T = {
   priv_p:"У LidCam нет своих серверов. Снимок идёт с твоего Mac сразу в твой Telegram — мы его не видим, потому что его у нас просто нет.",
   p1t:"Ноль серверов", p1d:"Никакого облака посередине и никаких аккаунтов LidCam.", p2t:"Связка ключей macOS", p2d:"Токен бота хранится там же, где твои пароли.", p3t:"Твой бот, твой чат", p3d:"Снимки получает только чат, который ты сам привязал.",
   specs_h:"Характеристики",
-  spec:[["Система","macOS 14 Sonoma и новее"],["Mac","MacBook на Apple Silicon или Intel"],["Камера","Встроенная фронтальная"],["Размер","290 КБ"],["Языки","Қазақша, Русский, English"],["Цена","Бесплатно"],["Данные","Токен — в Связке ключей, снимки — только в твой Telegram"]],
+  spec:[["Система","macOS 14 Sonoma и новее"],["Mac","MacBook на Apple Silicon или Intel"],["Камера","Встроенная фронтальная"],["Windows","Windows 10 и 11, ноутбук со встроенной камерой (бета)"],["Размер","290 КБ"],["Языки","Қазақша, Русский, English"],["Цена","Бесплатно"],["Данные","Токен — в Связке ключей, снимки — только в твой Telegram"]],
   faq_h:"Вопросы",
-  qa:[["macOS не даёт открыть — что делать?","<p>LidCam пока не нотаризован в Apple, поэтому при первом запуске macOS предупредит. Открой «Системные настройки → Конфиденциальность и безопасность» и нажми «Всё равно открыть» рядом с LidCam. Это нужно один раз.</p>"],["Это безопасно?","<p>Да. Токен бота хранится в Связке ключей macOS, а снимки отправляются только в чат, который ты привязал. Ничего не уходит на сторонние сервисы.</p>"],["А если нет интернета?","<p>Снимок сохраняется на диске и отправится сам, как только появится сеть.</p>"],["Как полностью удалить?","<p>Выполни в Терминале команды ниже, потом перемести LidCam.app в Корзину:</p>"],["Для чего это нужно?","<p>Чтобы знать, кто открывает твой собственный ноутбук без тебя. Это инструмент защиты своего устройства — ставь его только на свой Mac.</p>"]],
+  qa:[["macOS не даёт открыть — что делать?","<p>LidCam пока не нотаризован в Apple, поэтому при первом запуске macOS предупредит. Открой «Системные настройки → Конфиденциальность и безопасность» и нажми «Всё равно открыть» рядом с LidCam. Это нужно один раз.</p>"],["Это безопасно?","<p>Да. Токен бота хранится в Связке ключей macOS, а снимки отправляются только в чат, который ты привязал. Ничего не уходит на сторонние сервисы.</p>"],["А если нет интернета?","<p>Снимок сохраняется на диске и отправится сам, как только появится сеть.</p>"],["Как полностью удалить?","<p>Выполни в Терминале команды ниже, потом перемести LidCam.app в Корзину:</p>"],["Для чего это нужно?","<p>Чтобы знать, кто открывает твой собственный ноутбук без тебя. Это инструмент защиты своего устройства — ставь его только на свой Mac.</p>"],["А для Windows есть?","<p>Да, бета для ноутбуков с Windows 10 и 11: <a class=\"dl\" href=\"LidCam-Windows.exe\" download=\"LidCam-Windows.exe\">скачать для Windows</a>. Настройка та же: мастер на трёх языках, бот, чат, камера. LidCam ставится только для твоей учётной записи, без прав администратора, и запускается сам при входе в Windows. Если Windows напишет «Windows защитила ваш компьютер», нажми «Подробнее» → «Выполнить в любом случае». Удалить: Параметры → Приложения → LidCam → Удалить.</p>"]],
   copy:"Скопировать", copied:"Скопировано",
   final_h:"Поставь LidCam сегодня.", final_p:"Пара минут на настройку — и ты всегда знаешь, кто открывал твой MacBook.",
   foot:"LidCam — инструмент защиты твоего собственного устройства. Устанавливай его только на свой Mac. © 2026",
   toast:"Загрузка началась. Как запустить:", close:"Закрыть",
+  toast_steps_win:["Открой LidCam-Windows.exe из «Загрузок».","Если браузер предупредит о редком файле, выбери <b>Сохранить</b>. Если Windows напишет «Windows защитила ваш компьютер», нажми <b>Подробнее</b> → <b>Выполнить в любом случае</b>.","Пройди мастер настройки — 2 минуты. Это нужно один раз."],
   toast_steps:["Открой LidCam.zip в «Загрузках» и запусти LidCam.","Если macOS напишет, что не удалось проверить приложение, нажми <b>Готово</b>.","Открой <b>Системные настройки → Конфиденциальность и безопасность</b> и нажми <b>Всё равно открыть</b>. Это нужно один раз."],
   title:"LidCam — узнай, кто открыл твой MacBook"
  },
  en:{
-  ann:"LidCam 2.0: setup now lives inside the app — in Kazakh, Russian and English.",
+  ann:"LidCam 2.0: now on Windows too (beta). Setup lives inside the app, in three languages.",
   nav_how:"How it works", nav_setup:"Setup", nav_specs:"Specs", nav_faq:"FAQ",
   dl:"Download", dl_mac:"Download for macOS", meta:"Free · macOS 14+ · 290 KB",
+  dl_win:"Download for Windows", meta_win:"Free · Windows 10 & 11 · 130 KB · beta", alt_os:"There's a Windows version", alt_os_win:"There's a macOS version",
   h1a:"Lid opened.", h1b:"You already know.",
   lead:"LidCam photographs whoever opens your MacBook and sends the shot to your Telegram.",
   b1t:"Front camera", b1d:"a shot the moment it opens", b2d:"straight to your private chat", b3t:"No servers", b3d:"only you see the photos",
@@ -485,13 +493,14 @@ const T = {
   priv_p:"LidCam has no servers of its own. The photo goes from your Mac straight to your Telegram — we can't see it, because we never have it.",
   p1t:"Zero servers", p1d:"No cloud in the middle and no LidCam accounts.", p2t:"macOS Keychain", p2d:"The bot token is kept where your passwords live.", p3t:"Your bot, your chat", p3d:"Only the chat you linked yourself receives the photos.",
   specs_h:"Specs",
-  spec:[["System","macOS 14 Sonoma or later"],["Mac","MacBook with Apple Silicon or Intel"],["Camera","Built-in front camera"],["Size","290 KB"],["Languages","Қазақша, Русский, English"],["Price","Free"],["Data","Token in the Keychain, photos only to your Telegram"]],
+  spec:[["System","macOS 14 Sonoma or later"],["Mac","MacBook with Apple Silicon or Intel"],["Camera","Built-in front camera"],["Windows","Windows 10 & 11 laptop with a built-in camera (beta)"],["Size","290 KB"],["Languages","Қазақша, Русский, English"],["Price","Free"],["Data","Token in the Keychain, photos only to your Telegram"]],
   faq_h:"FAQ",
-  qa:[["macOS won't let me open it — what now?","<p>LidCam isn't notarized by Apple yet, so macOS warns you on first launch. Open System Settings → Privacy &amp; Security and click “Open Anyway” next to LidCam. You only do this once.</p>"],["Is it safe?","<p>Yes. The bot token is stored in the macOS Keychain, and photos go only to the chat you linked. Nothing goes to third-party services.</p>"],["What if there's no internet?","<p>The photo is saved to disk and sends itself as soon as you're back online.</p>"],["How do I remove it completely?","<p>Run the commands below in Terminal, then move LidCam.app to the Trash:</p>"],["What is it for?","<p>To know who opens your own laptop when you're not around. It's a tool to protect your own device — install it only on your own Mac.</p>"]],
+  qa:[["macOS won't let me open it — what now?","<p>LidCam isn't notarized by Apple yet, so macOS warns you on first launch. Open System Settings → Privacy &amp; Security and click “Open Anyway” next to LidCam. You only do this once.</p>"],["Is it safe?","<p>Yes. The bot token is stored in the macOS Keychain, and photos go only to the chat you linked. Nothing goes to third-party services.</p>"],["What if there's no internet?","<p>The photo is saved to disk and sends itself as soon as you're back online.</p>"],["How do I remove it completely?","<p>Run the commands below in Terminal, then move LidCam.app to the Trash:</p>"],["What is it for?","<p>To know who opens your own laptop when you're not around. It's a tool to protect your own device — install it only on your own Mac.</p>"],["Is there a Windows version?","<p>Yes, a beta for Windows 10 and 11 laptops: <a class=\"dl\" href=\"LidCam-Windows.exe\" download=\"LidCam-Windows.exe\">download for Windows</a>. Same setup: the wizard in three languages, bot, chat, camera. LidCam installs for your account only, without admin rights, and starts by itself when you sign in. If Windows says “Windows protected your PC”, click “More info” → “Run anyway”. To remove it: Settings → Apps → LidCam → Uninstall.</p>"]],
   copy:"Copy", copied:"Copied",
   final_h:"Get LidCam today.", final_p:"A couple of minutes to set up — and you always know who opened your MacBook.",
   foot:"LidCam is a tool to protect your own device. Install it only on your own Mac. © 2026",
   toast:"Download started. To launch it:", close:"Close",
+  toast_steps_win:["Open LidCam-Windows.exe from Downloads.","If the browser warns the file isn't commonly downloaded, choose <b>Keep</b>. If Windows says “Windows protected your PC”, click <b>More info</b> → <b>Run anyway</b>.","Follow the setup wizard — 2 minutes. You only do this once."],
   toast_steps:["Open LidCam.zip in Downloads and launch LidCam.","If macOS says it could not verify the app, click <b>Done</b>.","Go to <b>System Settings → Privacy &amp; Security</b> and click <b>Open Anyway</b>. You only do this once."],
   title:"LidCam — see who opens your MacBook"
  }
@@ -512,6 +521,14 @@ const FEAT_IMG = [
 ];
 
 const $ = s => document.querySelector(s);
+// Visitors on Windows get the Windows build on every "Download" button; the other system stays one link away.
+const IS_WIN = /Windows/i.test(navigator.userAgent) || (navigator.userAgentData && navigator.userAgentData.platform === 'Windows');
+const FILE = {mac: 'LidCam.zip', win: 'LidCam-Windows.exe'};
+const OS_KEY = IS_WIN ? {dl_mac: 'dl_win', meta: 'meta_win', alt_os: 'alt_os_win'} : {};
+document.querySelectorAll('a.dl').forEach(a => {
+  const f = a.id === 'alt' ? (IS_WIN ? FILE.mac : FILE.win) : (a.getAttribute('href') === FILE.win ? FILE.win : (IS_WIN ? FILE.win : FILE.mac));
+  a.setAttribute('href', f); a.setAttribute('download', f);
+});
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let lang = 'ru', feat = 0;
 
@@ -542,7 +559,7 @@ function setLang(l){
   document.documentElement.lang = l;
   document.title = T[l].title;
   document.querySelectorAll('[data-i18n]').forEach(el => {
-    const v = T[l][el.dataset.i18n];
+    const v = T[l][OS_KEY[el.dataset.i18n] || el.dataset.i18n];
     if (typeof v === 'string') el.textContent = v;
   });
   document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
@@ -579,9 +596,11 @@ let toastTimer;
 const hideToast = () => { clearTimeout(toastTimer); $('#toast').classList.remove('on'); };
 document.addEventListener('click', e => {
   if (e.target.closest('#toast .x')) { hideToast(); return; }
-  if (!e.target.closest('a.dl')) return;
+  const link = e.target.closest('a.dl');
+  if (!link) return;
   const t = $('#toast'), d = T[lang];
-  t.innerHTML = `<b>${esc(d.toast)}</b><ol>${d.toast_steps.map(s => `<li>${s}</li>`).join('')}</ol>
+  const steps = link.getAttribute('href') === FILE.win ? d.toast_steps_win : d.toast_steps;
+  t.innerHTML = `<b>${esc(d.toast)}</b><ol>${steps.map(s => `<li>${s}</li>`).join('')}</ol>
     <button class="x" aria-label="${esc(d.close)}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
   t.classList.add('on');
   clearTimeout(toastTimer);
