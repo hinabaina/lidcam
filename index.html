@@ -233,8 +233,14 @@ pre{margin:14px 0 0;background:var(--night);color:#e9e9e6;border-radius:10px;pad
 .ftr .row p{max-width:520px}
 
 /* toast */
-.toast{position:fixed;left:50%;bottom:24px;z-index:80;transform:translate(-50%,160%);background:var(--ink);color:#fff;padding:14px 20px;border-radius:14px;font-size:15px;width:max-content;max-width:min(560px,calc(100vw - 32px));box-shadow:0 18px 40px -12px rgba(0,0,0,.45);transition:transform .6s var(--ease)}
+.toast{position:fixed;left:50%;bottom:24px;z-index:80;transform:translate(-50%,calc(100% + 40px));background:var(--ink);color:#fff;padding:18px 52px 18px 22px;border-radius:16px;font-size:15px;line-height:1.45;width:min(520px,calc(100vw - 32px));box-shadow:0 18px 40px -12px rgba(0,0,0,.45);transition:transform .6s var(--ease)}
 .toast.on{transform:translate(-50%,0)}
+.toast b{display:block;font-weight:500;font-size:16px}
+.toast ol{margin:10px 0 0;padding-left:20px;color:#d4d5d8}
+.toast li+li{margin-top:6px}
+.toast li b{display:inline;font-size:inherit;color:#fff}
+.toast .x{position:absolute;top:10px;right:10px;width:36px;height:36px;border:0;border-radius:10px;background:none;color:#fff;cursor:pointer;display:grid;place-items:center}
+.toast .x:hover{background:#2b2d31}
 </style>
 </head>
 <body>
@@ -423,7 +429,8 @@ const T = {
   copy:"Көшіру", copied:"Көшірілді",
   final_h:"LidCam-ды бүгін орнат.", final_p:"Баптауға бірнеше минут — және сен MacBook-ыңды кім ашқанын әрқашан білесің.",
   foot:"LidCam — өз құрылғыңды қорғау құралы. Оны тек өз Mac-ыңа орнат. © 2026",
-  toast:"Жүктеу басталды. «Жүктеулер» ішіндегі LidCam.zip-ті ашып, LidCam-ды іске қос.",
+  toast:"Жүктеу басталды. Іске қосу:", close:"Жабу",
+  toast_steps:["«Жүктеулер» ішіндегі LidCam.zip-ті ашып, LidCam-ды іске қос.","macOS «тексеру мүмкін болмады» десе, <b>Дайын</b> түймесін бас.","<b>Жүйе параметрлері → Құпиялылық және қауіпсіздік</b> бөлімінде <b>Бәрібір ашу</b> түймесін бас. Бұл бір рет қана керек."],
   title:"LidCam — MacBook-ыңды кім ашқанын біл"
  },
  ru:{
@@ -453,7 +460,8 @@ const T = {
   copy:"Скопировать", copied:"Скопировано",
   final_h:"Поставь LidCam сегодня.", final_p:"Пара минут на настройку — и ты всегда знаешь, кто открывал твой MacBook.",
   foot:"LidCam — инструмент защиты твоего собственного устройства. Устанавливай его только на свой Mac. © 2026",
-  toast:"Загрузка началась. Открой LidCam.zip в «Загрузках» и запусти LidCam.",
+  toast:"Загрузка началась. Как запустить:", close:"Закрыть",
+  toast_steps:["Открой LidCam.zip в «Загрузках» и запусти LidCam.","Если macOS напишет, что не удалось проверить приложение, нажми <b>Готово</b>.","Открой <b>Системные настройки → Конфиденциальность и безопасность</b> и нажми <b>Всё равно открыть</b>. Это нужно один раз."],
   title:"LidCam — узнай, кто открыл твой MacBook"
  },
  en:{
@@ -483,7 +491,8 @@ const T = {
   copy:"Copy", copied:"Copied",
   final_h:"Get LidCam today.", final_p:"A couple of minutes to set up — and you always know who opened your MacBook.",
   foot:"LidCam is a tool to protect your own device. Install it only on your own Mac. © 2026",
-  toast:"Download started. Open LidCam.zip in Downloads and launch LidCam.",
+  toast:"Download started. To launch it:", close:"Close",
+  toast_steps:["Open LidCam.zip in Downloads and launch LidCam.","If macOS says it could not verify the app, click <b>Done</b>.","Go to <b>System Settings → Privacy &amp; Security</b> and click <b>Open Anyway</b>. You only do this once."],
   title:"LidCam — see who opens your MacBook"
  }
 };
@@ -565,15 +574,20 @@ document.addEventListener('click', async e => {
 });
 
 // every "Download" is a plain link to the file; here we only show a hint
+// (the steps stay on screen long enough to follow them; the visitor can close it)
 let toastTimer;
+const hideToast = () => { clearTimeout(toastTimer); $('#toast').classList.remove('on'); };
 document.addEventListener('click', e => {
+  if (e.target.closest('#toast .x')) { hideToast(); return; }
   if (!e.target.closest('a.dl')) return;
-  const t = $('#toast');
-  t.textContent = T[lang].toast;
+  const t = $('#toast'), d = T[lang];
+  t.innerHTML = `<b>${esc(d.toast)}</b><ol>${d.toast_steps.map(s => `<li>${s}</li>`).join('')}</ol>
+    <button class="x" aria-label="${esc(d.close)}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
   t.classList.add('on');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove('on'), 6000);
+  toastTimer = setTimeout(hideToast, 45000);
 });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') hideToast(); });
 
 // header: see-through over the hero photo, solid elsewhere
 const hdr = $('#hdr'), hero = $('.hero');
